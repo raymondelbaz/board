@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>דשבורד מימוש תקציבי</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0d1b2e;--navy2:#142338;--navy3:#1a2f47;
+  --teal:#1a7a6e;--teal3:#2ec4b0;
+  --gold:#f0a500;--gold2:#ffc947;
+  --blue:#2176ae;--blue2:#3a9fd1;
+  --text:#e8edf3;--text2:#a8b8cc;--text3:#637a91;
+  --border:rgba(255,255,255,0.07);
+  --card:rgba(255,255,255,0.04);--card2:rgba(255,255,255,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--navy);color:var(--text);font-family:'Heebo',sans-serif;min-height:100vh;direction:rtl;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 80% 50% at 10% 10%,rgba(26,122,110,0.13) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 40% at 90% 80%,rgba(33,118,174,0.10) 0%,transparent 55%);}
+.wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:24px 28px 70px;}
+
+/* EDIT BAR */
+.edit-bar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  background:linear-gradient(90deg,rgba(46,196,176,.11),rgba(33,118,174,.07));
+  border:1px solid rgba(46,196,176,.28);border-radius:14px;
+  padding:13px 20px;margin-bottom:18px;
+  opacity:0;pointer-events:none;transform:translateY(-8px);transition:all .25s;
+}
+.edit-bar.show{opacity:1;pointer-events:all;transform:none;}
+.eb-left{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--teal3);font-weight:600;}
+.eb-right{display:flex;gap:8px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:10px;
+  font-size:14px;font-weight:700;font-family:'Heebo',sans-serif;cursor:pointer;border:1px solid transparent;transition:all .2s;}
+.btn-outline{background:var(--card2);border-color:var(--border);color:var(--text2);}
+.btn-outline:hover{border-color:var(--teal3);color:var(--teal3);}
+.btn-outline.on{background:linear-gradient(135deg,var(--teal),var(--blue));border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(46,196,176,.35);}
+.btn-teal{background:rgba(46,196,176,.1);border-color:rgba(46,196,176,.25);color:var(--teal3);}
+.btn-teal:hover{background:rgba(46,196,176,.18);}
+.btn-gold{background:rgba(240,165,0,.1);border-color:rgba(240,165,0,.25);color:var(--gold2);}
+.btn-gold:hover{background:rgba(240,165,0,.18);}
+.btn-sm{font-size:12px;padding:6px 13px;}
+
+/* EDITABLE ELEMENTS */
+body.editing [data-e]{
+  outline:none;border-radius:5px;
+  border:1px dashed rgba(46,196,176,.42);
+  background:rgba(46,196,176,.08);
+  padding:2px 4px;cursor:text;min-width:12px;display:inline-block;
+  transition:border-color .15s,background .15s;
+}
+body.editing [data-e]:focus{
+  border-color:var(--teal3);background:rgba(46,196,176,.17);
+  box-shadow:0 0 0 3px rgba(46,196,176,.12);
+}
+body.editing .data-table td{background:rgba(46,196,176,.02)!important;}
+body.editing .del-btn{opacity:1 !important;pointer-events:all !important;}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--border);gap:14px;flex-wrap:wrap;}
+.header-left{display:flex;align-items:center;gap:16px;}
+.logo{width:50px;height:50px;background:linear-gradient(135deg,var(--teal),var(--blue));
+  border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;flex-shrink:0;}
+.h-title h1{font-size:23px;font-weight:800;color:#fff;}
+.h-title p{font-size:13px;color:var(--text2);margin-top:2px;}
+.header-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.h-date{background:var(--navy3);border:1px solid var(--border);border-radius:10px;padding:9px 17px;font-size:13px;color:var(--text2);}
+.h-date span{color:var(--teal3);font-weight:700;}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:26px;}
+.kpi-card{background:var(--card2);border:1px solid var(--border);border-radius:17px;
+  padding:22px 19px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s;}
+.kpi-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.14);}
+.kpi-card::after{content:'';position:absolute;top:0;right:0;width:5px;height:100%;border-radius:0 17px 17px 0;}
+.kpi-card.tc::after{background:var(--teal3);}
+.kpi-card.go::after{background:var(--gold);}
+.kpi-card.re::after{background:#e74c3c;}
+.kpi-card.bl::after{background:var(--blue2);}
+.kpi-lbl{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.kpi-val{font-size:36px;font-weight:900;line-height:1;}
+.kpi-card.tc .kpi-val{color:var(--teal3);}
+.kpi-card.go .kpi-val{color:var(--gold);}
+.kpi-card.re .kpi-val{color:#e74c3c;}
+.kpi-card.bl .kpi-val{color:var(--blue2);}
+.kpi-sub{font-size:12px;color:var(--text3);margin-top:5px;}
+
+/* SECTION TITLE */
+.stitle{font-size:13px;font-weight:700;color:var(--text2);margin-bottom:13px;
+  display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.5px;}
+.stitle::before{content:'';width:4px;height:16px;background:var(--teal3);border-radius:2px;flex-shrink:0;}
+
+/* UNIT CARDS */
+.units-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:26px;}
+.unit-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:17px 13px;cursor:pointer;transition:all .2s;}
+.unit-card:hover,.unit-card.active{background:var(--card2);border-color:var(--teal3);
+  transform:translateY(-2px);box-shadow:0 8px 22px rgba(46,196,176,.12);}
+.unit-name{font-size:16px;font-weight:800;color:#fff;margin-bottom:10px;text-align:center;}
+.unit-pct{font-size:30px;font-weight:900;text-align:center;margin-bottom:8px;}
+.unit-bar-wrap{background:rgba(255,255,255,.08);border-radius:5px;height:7px;overflow:hidden;margin-bottom:7px;}
+.unit-bar{height:100%;border-radius:5px;transition:width 1s ease;}
+.unit-nums{font-size:11px;color:var(--text3);text-align:center;}
+.uc-0 .unit-pct{color:#2ec4b0;} .uc-0 .unit-bar{background:linear-gradient(90deg,#1a7a6e,#2ec4b0);}
+.uc-1 .unit-pct{color:#3a9fd1;} .uc-1 .unit-bar{background:linear-gradient(90deg,#2176ae,#3a9fd1);}
+.uc-2 .unit-pct{color:#f0a500;} .uc-2 .unit-bar{background:linear-gradient(90deg,#c07800,#f0a500);}
+.uc-3 .unit-pct{color:#9b59b6;} .uc-3 .unit-bar{background:linear-gradient(90deg,#7d3c98,#9b59b6);}
+.uc-4 .unit-pct{color:#27ae60;} .uc-4 .unit-bar{background:linear-gradient(90deg,#1e8449,#27ae60);}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:26px;}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:21px;}
+.panel-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:17px;}
+
+/* STAGE BARS */
+.sbar{margin-bottom:14px;}
+.sbar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.sbar-name{font-size:14px;font-weight:600;color:var(--text);}
+.sbar-pct{font-size:14px;font-weight:700;}
+.sbar-track{background:rgba(255,255,255,.07);border-radius:8px;height:34px;overflow:hidden;}
+.sbar-fill{height:100%;border-radius:8px;display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:700;color:rgba(255,255,255,.9);}
+
+/* H BARS */
+.hbar{display:flex;align-items:center;gap:9px;margin-bottom:10px;}
+.hbar-lbl{font-size:12px;color:var(--text2);width:84px;flex-shrink:0;text-align:right;}
+.hbar-track{flex:1;background:rgba(255,255,255,.07);border-radius:6px;height:26px;overflow:hidden;}
+.hbar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:12px;font-weight:700;color:#fff;}
+.hbar-count{font-size:12px;color:var(--text3);width:34px;flex-shrink:0;text-align:left;}
+
+/* TABS */
+.tabs-wrap{margin-bottom:26px;}
+.tabs-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:13px;}
+.tabs{display:flex;gap:5px;background:var(--card);border:1px solid var(--border);padding:5px;border-radius:12px;width:fit-content;}
+.tab-btn{padding:8px 21px;border-radius:8px;font-size:14px;font-weight:700;border:none;cursor:pointer;
+  background:transparent;color:var(--text3);transition:all .2s;font-family:'Heebo',sans-serif;}
+.tab-btn:hover{color:var(--text);background:var(--card2);}
+.tab-btn.active{background:linear-gradient(135deg,var(--teal),var(--blue));color:#fff;box-shadow:0 4px 12px rgba(46,196,176,.3);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* TABLE */
+.table-scroll{overflow-x:auto;}
+.data-table{width:100%;border-collapse:separate;border-spacing:0 6px;direction:rtl;}
+.data-table th{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;padding:7px 12px;text-align:right;}
+.data-table td{padding:12px 12px;font-size:13px;color:var(--text);background:var(--card);
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);transition:background .15s;vertical-align:middle;}
+.data-table td:first-child{border-right:1px solid var(--border);border-radius:0 10px 10px 0;}
+.data-table td:last-child{border-left:1px solid var(--border);border-radius:10px 0 0 10px;}
+.data-table tr:hover td{background:var(--card2);}
+.amt{font-weight:700;color:var(--teal3);}
+.emf{font-family:monospace;font-size:11px;color:var(--text3);}
+.dt{color:var(--text2);font-size:11px;}
+.st{font-size:12px;color:var(--text2);}
+.del-cell{text-align:center;width:36px;}
+.del-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:15px;
+  padding:3px 7px;border-radius:5px;transition:all .2s;opacity:0;pointer-events:none;}
+.del-btn:hover{background:rgba(231,76,60,.15);color:#e74c3c;}
+
+/* INSIGHTS */
+.ins-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:26px;}
+.ins-card{background:var(--card);border:1px solid var(--border);border-radius:13px;
+  padding:16px 19px;display:flex;gap:12px;align-items:flex-start;transition:all .2s;}
+.ins-card:hover{background:var(--card2);}
+.ins-num{width:32px;height:32px;background:linear-gradient(135deg,var(--teal),var(--blue));
+  border-radius:7px;font-size:13px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ins-body h4{font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;}
+.ins-body p{font-size:12px;color:var(--text2);line-height:1.7;}
+
+/* TOAST */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:var(--navy3);border:1px solid rgba(46,196,176,.35);border-radius:12px;
+  padding:12px 24px;font-size:14px;font-weight:700;color:var(--teal3);
+  opacity:0;transition:all .28s;z-index:9999;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .kpi-grid{grid-template-columns:1fr 1fr;}
+  .units-grid{grid-template-columns:repeat(3,1fr);}
+  .two-col{grid-template-columns:1fr;}
+  .ins-grid{grid-template-columns:1fr;}
+}
+@media(max-width:580px){
+  .kpi-grid{grid-template-columns:1fr;}
+  .units-grid{grid-template-columns:1fr 1fr;}
+  .wrap{padding:13px;}
+}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--navy2);}
+::-webkit-scrollbar-thumb{background:var(--navy3);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--teal);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- EDIT BAR (appears only in edit mode) -->
+<div class="edit-bar" id="editBar">
+  <div class="eb-left">
+    <span>✏️</span>
+    מצב עריכה פעיל — לחץ על כל טקסט כדי לערוך ישירות
+  </div>
+  <div class="eb-right">
+    <button class="btn btn-teal btn-sm" onclick="addRowToActive()">+ הוסף שורה</button>
+    <button class="btn btn-gold btn-sm" onclick="copyShareLink()">🔗 העתק קישור לשיתוף</button>
+    <button class="btn btn-outline btn-sm" onclick="toggleEdit()">✅ סיים עריכה</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo">⚔</div>
+    <div class="h-title">
+      <h1><span data-e="ttl">דשבורד מימוש תקציבי</span></h1>
+      <p><span data-e="sub">קשת יהודה ושאגת הארי · מעקב ביצוע תקציב</span></p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="h-date">נכון לתאריך: <span data-e="dt">18/03/2026</span></div>
+    <button class="btn btn-outline" id="btnEdit" onclick="toggleEdit()">✏️ מצב עריכה</button>
+  </div>
+</div>
+
+<!-- KPI CARDS -->
+<div class="kpi-grid">
+  <div class="kpi-card tc">
+    <div class="kpi-lbl">תקציב כולל</div>
+    <div class="kpi-val"><span data-e="k0">1,652</span></div>
+    <div class="kpi-sub"><span data-e="k0s">מיליון ש"ח</span></div>
+  </div>
+  <div class="kpi-card go">
+    <div class="kpi-lbl">מומש</div>
+    <div class="kpi-val"><span data-e="k1">1,124</span></div>
+    <div class="kpi-sub"><span data-e="k1s">מיליון ש"ח</span></div>
+  </div>
+  <div class="kpi-card re">
+    <div class="kpi-lbl">יתרה לניצול</div>
+    <div class="kpi-val"><span data-e="k2">528</span></div>
+    <div class="kpi-sub"><span data-e="k2s">מיליון ש"ח</span></div>
+  </div>
+  <div class="kpi-card bl">
+    <div class="kpi-lbl">ביצוע כולל</div>
+    <div class="kpi-val"><span data-e="k3">68%</span></div>
+    <div class="kpi-sub"><span data-e="k3s">מתוך התקציב</span></div>
+  </div>
+</div>
+
+<!-- UNITS -->
+<div class="stitle">סטטוס מימוש תקציבי לפי יחידות</div>
+<div class="units-grid">
+  <div class="unit-card uc-0" onclick="switchUnit(0)">
+    <div class="unit-name"><span data-e="un0">מ"מ</span></div>
+    <div class="unit-pct"><span data-e="up0">73%</span></div>
+    <div class="unit-bar-wrap"><div class="unit-bar" style="width:73%"></div></div>
+    <div class="unit-nums"><span data-e="uv0">359 / 488 מש"ח</span></div>
+  </div>
+  <div class="unit-card uc-1" onclick="switchUnit(1)">
+    <div class="unit-name"><span data-e="un1">דיגיטל</span></div>
+    <div class="unit-pct"><span data-e="up1">65%</span></div>
+    <div class="unit-bar-wrap"><div class="unit-bar" style="width:65%"></div></div>
+    <div class="unit-nums"><span data-e="uv1">249 / 379 מש"ח</span></div>
+  </div>
+  <div class="unit-card uc-2" onclick="switchUnit(2)">
+    <div class="unit-name"><span data-e="un2">8200</span></div>
+    <div class="unit-pct"><span data-e="up2">60%</span></div>
+    <div class="unit-bar-wrap"><div class="unit-bar" style="width:60%"></div></div>
+    <div class="unit-nums"><span data-e="uv2">233 / 390 מש"ח</span></div>
+  </div>
+  <div class="unit-card uc-3" onclick="switchUnit(3)">
+    <div class="unit-name"><span data-e="un3">9900</span></div>
+    <div class="unit-pct"><span data-e="up3">71%</span></div>
+    <div class="unit-bar-wrap"><div class="unit-bar" style="width:71%"></div></div>
+    <div class="unit-nums"><span data-e="uv3">139 / 196 מש"ח</span></div>
+  </div>
+  <div class="unit-card uc-4" onclick="switchUnit(4)">
+    <div class="unit-name"><span data-e="un4">יתר</span></div>
+    <div class="unit-pct"><span data-e="up4">72%</span></div>
+    <div class="unit-bar-wrap"><div class="unit-bar" style="width:72%"></div></div>
+    <div class="unit-nums"><span data-e="uv4">144 / 199 מש"ח</span></div>
+  </div>
+</div>
+
+<!-- NOTE -->
+<div style="background:rgba(240,165,0,0.07);border:1px solid rgba(240,165,0,0.2);border-radius:12px;padding:11px 15px;margin-bottom:24px;font-size:12px;color:var(--text2);line-height:1.7;">
+  <strong style="color:var(--gold2);">📌</strong>&nbsp;
+  <span data-e="note">יחידות מתחת ל-60% הזמנות: אוסינט, מטרות, מוד"ש, חט"ם · מתוך 528 מש"ח — 95 מיליון לא בדרישות</span>
+</div>
+
+<!-- BREAKDOWN -->
+<div class="stitle">איפה נמצאים ה-528 מיליון שטרם מומשו?</div>
+<div class="two-col">
+  <div class="panel">
+    <div class="panel-title">חלוקה לתחנה בשלב הרכש</div>
+    <div class="sbar">
+      <div class="sbar-head">
+        <span class="sbar-name">מזמין</span>
+        <span class="sbar-pct" style="color:#2ec4b0;"><span data-e="sb0p">53%</span></span>
+      </div>
+      <div class="sbar-track"><div class="sbar-fill" style="width:53%;background:linear-gradient(90deg,#1a7a6e,#2ec4b0);"><span data-e="sb0v">283 מש"ח</span></div></div>
+    </div>
+    <div class="sbar">
+      <div class="sbar-head">
+        <span class="sbar-name">גוף מימוש</span>
+        <span class="sbar-pct" style="color:#f0a500;"><span data-e="sb1p">38%</span></span>
+      </div>
+      <div class="sbar-track"><div class="sbar-fill" style="width:38%;background:linear-gradient(90deg,#c07800,#f0a500);"><span data-e="sb1v">200 מש"ח</span></div></div>
+    </div>
+    <div class="sbar">
+      <div class="sbar-head">
+        <span class="sbar-name">ספק</span>
+        <span class="sbar-pct" style="color:#3a9fd1;"><span data-e="sb2p">9%</span></span>
+      </div>
+      <div class="sbar-track"><div class="sbar-fill" style="width:9%;background:linear-gradient(90deg,#2176ae,#3a9fd1);"><span data-e="sb2v">45 מש"ח</span></div></div>
+    </div>
+    <div style="margin-top:16px;background:rgba(255,255,255,.04);border-radius:9px;padding:12px;font-size:12px;color:var(--text2);line-height:1.8;">
+      <strong style="color:#fff;display:block;margin-bottom:4px;">↗ פירוט גוף מימוש:</strong>
+      <span data-e="bdd">חומרים חסרים מהיחידות — 110 מיליון (42 מיליון בגטרול פעימה 8)<br>דרישות במשלחת ללא קוד 35 — 75 מיליון ש"ח<br>תיקי מסגרת — 36 מיליון · יועצים — 29 מיליון<br>צירי מימוש חיצוניים ויתר — 33 מיליון</span>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">חלוקה לגופי וערוצי מימוש</div>
+    <div id="chBars"></div>
+  </div>
+</div>
+
+<!-- TOP 5 -->
+<div class="stitle">TOP 5 — לפי מערכים</div>
+<div class="tabs-wrap">
+  <div class="tabs-header">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(0)">מ"מ</button>
+      <button class="tab-btn" onclick="switchTab(1)">דיגיטל</button>
+      <button class="tab-btn" onclick="switchTab(2)">8200</button>
+      <button class="tab-btn" onclick="switchTab(3)">9900</button>
+      <button class="tab-btn" onclick="switchTab(4)">יתר</button>
+    </div>
+  </div>
+
+  <div class="tab-content active" id="tc0"><div class="table-scroll">
+  <table class="data-table"><thead><tr><th>EMF</th><th>ת. פתיחה</th><th>נושא</th><th>סכום (₪)</th><th>גוף מימוש</th><th>סטטוס</th><th>צפי הזמנה</th><th></th></tr></thead>
+  <tbody id="tb0">
+    <tr><td class="emf" data-e>71735987</td><td class="dt" data-e>10/02/2026</td><td data-e>החלפת מכונת אחסון</td><td class="amt" data-e>5,159,791</td><td data-e>משלחת</td><td class="st" data-e>ממתין — בל"מ + קוד 35</td><td class="dt" data-e>—</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71742245</td><td class="dt" data-e>16/03/2026</td><td data-e>מעבדת גל</td><td class="amt" data-e>4,450,000</td><td data-e>מפא"ת</td><td class="st" data-e>—</td><td class="dt" data-e>—</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71735988</td><td class="dt" data-e>10/02/2026</td><td data-e>שרתים SOUF + OCP</td><td class="amt" data-e>4,423,429</td><td data-e>משלחת</td><td class="st" data-e>ממתין — בל"מ + קוד 35</td><td class="dt" data-e>—</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71741497</td><td class="dt" data-e>13/03/2026</td><td data-e>שרתים ש'</td><td class="amt" data-e>3,960,000</td><td data-e>תחום רכש מ"מ</td><td class="st" data-e>חומרים טכניים בכתיבה</td><td class="dt" data-e>01/05/2026</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71738882</td><td class="dt" data-e>03/03/2026</td><td data-e>מערכות ט'</td><td class="amt" data-e>3,453,759</td><td data-e>מפא"ת</td><td class="st" data-e>ממתין — חתימות ראשת מפא"ת</td><td class="dt" data-e>20/03/2026</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+  </tbody></table></div></div>
+
+  <div class="tab-content" id="tc1"><div class="table-scroll">
+  <table class="data-table"><thead><tr><th>EMF</th><th>ת. פתיחה</th><th>נושא</th><th>סכום (₪)</th><th>גוף מימוש</th><th>סטטוס</th><th>צפי הזמנה</th><th></th></tr></thead>
+  <tbody id="tb1">
+    <tr><td class="emf" data-e>71740065</td><td class="dt" data-e>06/03/2026</td><td data-e>חומרה — אחסון קריטי</td><td class="amt" data-e>14,298,768</td><td data-e>מש"נ</td><td class="st" data-e>ממתין — בל"מ + קוד 35</td><td class="dt" data-e>אישור + 48</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71738841</td><td class="dt" data-e>03/03/2026</td><td data-e>שרתים</td><td class="amt" data-e>13,381,200</td><td data-e>מש"נ</td><td class="st" data-e>לאחר חיזור — ממתין בל"מ</td><td class="dt" data-e>24/03/2026</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71740310</td><td class="dt" data-e>08/03/2026</td><td data-e>רישוי COMMVAULT</td><td class="amt" data-e>11,775,456</td><td data-e>מש"נ</td><td class="st" data-e>ממתין — בל"מ + קוד 35</td><td class="dt" data-e>אישור + 48</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71740967</td><td class="dt" data-e>10/03/2026</td><td data-e>חומרה HPE</td><td class="amt" data-e>10,416,962</td><td data-e>מש"נ</td><td class="st" data-e>ממתין — בל"מ + קוד 35</td><td class="dt" data-e>אישור + 48</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71731291</td><td class="dt" data-e>31/12/2025</td><td data-e>שרתי DELL</td><td class="amt" data-e>5,875,085</td><td data-e>מש"נ</td><td class="st" data-e>לאחר חיזור — ממתין בל"מ</td><td class="dt" data-e>23/03/2026</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+  </tbody></table></div></div>
+
+  <div class="tab-content" id="tc2"><div class="table-scroll">
+  <table class="data-table"><thead><tr><th>EMF</th><th>ת. פתיחה</th><th>נושא</th><th>סכום (₪)</th><th>גוף מימוש</th><th>סטטוס</th><th>צפי הזמנה</th><th></th></tr></thead>
+  <tbody id="tb2">
+    <tr><td class="emf" data-e>71742219</td><td class="dt" data-e>16/03/2026</td><td data-e>חוף הקשתות</td><td class="amt" data-e>22,850,000</td><td data-e>מפא"ת</td><td class="st" data-e>השלמת חומרים מול היחידה</td><td class="dt" data-e>—</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71671793</td><td class="dt" data-e>04/03/2026</td><td data-e>עין הבז</td><td class="amt" data-e>20,629,077</td><td data-e>מש"נ</td><td class="st" data-e>ממתין להוצאת הזמנה</td><td class="dt" data-e>19/03/2026</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71740139</td><td class="dt" data-e>07/03/2026</td><td data-e>ציוד ייעודי</td><td class="amt" data-e>10,000,000</td><td data-e>אכ"ס</td><td class="st" data-e>בתהליך מול אכ"ס</td><td class="dt" data-e>23/03/2026</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71740521</td><td class="dt" data-e>08/03/2026</td><td data-e>שרתים 7140</td><td class="amt" data-e>7,957,945</td><td data-e>מש"נ</td><td class="st" data-e>ממתין — בל"מ + קוד 35</td><td class="dt" data-e>אישור + 48</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71638868</td><td class="dt" data-e>11/03/2026</td><td data-e>כדור בסיס חולשות</td><td class="amt" data-e>6,612,000</td><td data-e>תיק מסגרת</td><td class="st" data-e>תיק מסגרת</td><td class="dt" data-e>תיק מסגרת</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+  </tbody></table></div></div>
+
+  <div class="tab-content" id="tc3"><div class="table-scroll">
+  <table class="data-table"><thead><tr><th>EMF</th><th>ת. פתיחה</th><th>נושא</th><th>סכום (₪)</th><th>גוף מימוש</th><th>סטטוס</th><th>צפי הזמנה</th><th></th></tr></thead>
+  <tbody id="tb3">
+    <tr><td class="emf" data-e>71741014</td><td class="dt" data-e>11/03/2026</td><td data-e>סקיילין</td><td class="amt" data-e>11,628,645</td><td data-e>מש"נ</td><td class="st" data-e>ממתין להוצאת פטור</td><td class="dt" data-e>31/03/2026</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71742187</td><td class="dt" data-e>16/03/2026</td><td data-e>PBH — עלי פלדה שאגת הארי</td><td class="amt" data-e>6,000,000</td><td data-e>מפא"ת</td><td class="st" data-e>המתנה — החלפה מבצעית</td><td class="dt" data-e>—</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71740726</td><td class="dt" data-e>09/03/2026</td><td data-e>מרטינט — אנרגיה לאשירה</td><td class="amt" data-e>5,650,000</td><td data-e>מפא"ת</td><td class="st" data-e>סבב פנימי במפא"ת</td><td class="dt" data-e>22/03/2026</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71740181</td><td class="dt" data-e>07/03/2026</td><td data-e>בק"ק חוי חי לירה צבצית</td><td class="amt" data-e>4,000,000</td><td data-e>מפא"ת</td><td class="st" data-e>סבב פנימי במפא"ת</td><td class="dt" data-e>22/03/2026</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71742188</td><td class="dt" data-e>16/03/2026</td><td data-e>תשתיות לעיני פלדה</td><td class="amt" data-e>2,650,000</td><td data-e>מפא"ת</td><td class="st" data-e>המתנה — החלטה מבצעית</td><td class="dt" data-e>—</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+  </tbody></table></div></div>
+
+  <div class="tab-content" id="tc4"><div class="table-scroll">
+  <table class="data-table"><thead><tr><th>EMF</th><th>ת. פתיחה</th><th>נושא</th><th>סכום (₪)</th><th>גוף מימוש</th><th>סטטוס</th><th>צפי הזמנה</th><th></th></tr></thead>
+  <tbody id="tb4">
+    <tr><td class="emf" data-e>71730984</td><td class="dt" data-e>30/12/2025</td><td data-e>יועצי מפעל סטרות — מנגנון</td><td class="amt" data-e>10,151,427</td><td data-e>מנה"ר</td><td class="st" data-e>בבדיקה — שענים ממשיכים</td><td class="dt" data-e>—</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71741481</td><td class="dt" data-e>13/03/2026</td><td data-e>גזית</td><td class="amt" data-e>3,500,000</td><td data-e>מפא"ת</td><td class="st" data-e>סימול היחידה מול מפא"ת</td><td class="dt" data-e>—</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71741004</td><td class="dt" data-e>11/03/2026</td><td data-e>איסוי מודיעין להתרעה</td><td class="amt" data-e>3,000,000</td><td data-e>טרם הוחלט</td><td class="st" data-e>—</td><td class="dt" data-e>—</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71740660</td><td class="dt" data-e>09/03/2026</td><td data-e>BIGFIX</td><td class="amt" data-e>2,564,800</td><td data-e>מנה"ר</td><td class="st" data-e>ממתין לפטור ספק יחיד</td><td class="dt" data-e>19/03/2026</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+    <tr><td class="emf" data-e>71730984</td><td class="dt" data-e>24/02/2026</td><td data-e>יועצי מפעל מטרות</td><td class="amt" data-e>2,070,703</td><td data-e>מנה"ר</td><td class="st" data-e>בבדיקה — שענים ממשיכים</td><td class="dt" data-e>—</td><td class="del-cell"><button class="del-btn" onclick="delRow(this)">✕</button></td></tr>
+  </tbody></table></div></div>
+</div>
+
+<!-- INSIGHTS -->
+<div class="stitle">תובנות עיקריות</div>
+<div class="ins-grid">
+  <div class="ins-card">
+    <div class="ins-num">1</div>
+    <div class="ins-body">
+      <h4><span data-e="ih0">ועדות חריגים</span></h4>
+      <p><span data-e="ip0">התחיל בצה"ל תהליך ועדת חריגים ע"י החשב והחשכ"ל לתקציבי המלחמה. הזמנות בשקלים לא נחתמות ע"י אכ"ס ודרישות דולריות לא מתחילות תהליך רכש.</span></p>
+    </div>
+  </div>
+  <div class="ins-card">
+    <div class="ins-num">2</div>
+    <div class="ins-body">
+      <h4><span data-e="ih1">מוכנות היחידות למימוש</span></h4>
+      <p><span data-e="ip1">טובה — נדרש לדקק (100 מיליון מחכים לפעולה, ללא פעימה 8 יש 42 מיליון בלבד). הומלץ להשלים קריטריונים בטרם העלאה למרב"כ.</span></p>
+    </div>
+  </div>
+  <div class="ins-card">
+    <div class="ins-num">3</div>
+    <div class="ins-body">
+      <h4><span data-e="ih2">סוגי תקציב עם קושי במימוש</span></h4>
+      <p><span data-e="ip2">יועצים — 28 מיליון · תיקי מסגרת — 36 מיליון. מומלץ לממש יועצים ממשיכים ולהדגיש ל-8200 ומ"מ על חשיבות מימוש תיקי מסגרת.</span></p>
+    </div>
+  </div>
+  <div class="ins-card">
+    <div class="ins-num">4</div>
+    <div class="ins-body">
+      <h4><span data-e="ih3">תקציב לגופים חיצוניים</span></h4>
+      <p><span data-e="ip3">בקרה נמוכה של יחידות אמ"ן במפא"ת — 100 מיליון ויתר צה"ל — 13 מיליון. מומלץ לאפיין איש קשר מהיחידה לנושאים אלו.</span></p>
+    </div>
+  </div>
+  <div class="ins-card" style="grid-column:1/-1;background:linear-gradient(135deg,rgba(46,196,176,.07),rgba(33,118,174,.05));">
+    <div class="ins-num" style="background:linear-gradient(135deg,var(--gold),#ff9000);">5</div>
+    <div class="ins-body">
+      <h4><span data-e="ih4">📅 צפי מימוש עד יום שישי (20.03)</span></h4>
+      <p><span data-e="ip4">~140 מיליון ש"ח נוספים (9%) — בהינתן אישורים מלאים. ~80 מיליון ש"ח נוספים (5%) — אם לא יאושרו דרישות דולריות בוועדת חריגים.</span></p>
+    </div>
+  </div>
+</div>
+
+<div style="text-align:center;padding-top:18px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);">
+  דשבורד מימוש תקציבי · 19/03/2026
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── CHANNEL BARS ── */
+const chData=[
+  {n:'משלחת',p:31,c:'165',g:'linear-gradient(90deg,#1a7a6e,#2ec4b0)'},
+  {n:'מנה"ר',p:26,c:'130',g:'linear-gradient(90deg,#2176ae,#3a9fd1)'},
+  {n:'מפא"ת',p:20,c:'100',g:'linear-gradient(90deg,#c07800,#f0a500)'},
+  {n:'תיק מסגרת',p:7,c:'36',g:'linear-gradient(90deg,#7d3c98,#9b59b6)'},
+  {n:'ללא אפיון',p:6,c:'33',g:'linear-gradient(90deg,#1e8449,#27ae60)'},
+  {n:'יועצים',p:5,c:'29',g:'linear-gradient(90deg,#2176ae,#5dade2)'},
+  {n:'אכ"מ',p:2,c:'14',g:'linear-gradient(90deg,#717d7e,#aab7b8)'},
+  {n:"מאושרת ג'",p:2,c:'13',g:'linear-gradient(90deg,#717d7e,#aab7b8)'},
+  {n:'אהו"ב',p:1,c:'8',g:'linear-gradient(90deg,#717d7e,#aab7b8)'},
+];
+const cb=document.getElementById('chBars');
+chData.forEach(c=>{
+  cb.innerHTML+=`<div class="hbar"><div class="hbar-lbl">${c.n}</div>
+    <div class="hbar-track"><div class="hbar-fill" style="width:${c.p}%;background:${c.g};">${c.p}%</div></div>
+    <div class="hbar-count">${c.c}</div></div>`;
+});
+
+/* ── TABS ── */
+let activeTab=0;
+function switchTab(i){
+  activeTab=i;
+  document.querySelectorAll('.tab-btn').forEach((b,j)=>b.classList.toggle('active',j===i));
+  document.querySelectorAll('.tab-content').forEach((t,j)=>t.classList.toggle('active',j===i));
+}
+function switchUnit(i){
+  document.querySelectorAll('.unit-card').forEach((c,j)=>c.classList.toggle('active',j===i));
+  switchTab(i);
+  document.querySelector('.tabs-wrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ── LIVE RECALCULATION ── */
+function numOf(id){
+  const el=document.querySelector(`[data-e="${id}"]`);
+  if(!el) return 0;
+  return parseFloat(el.textContent.replace(/[^0-9.]/g,''))||0;
+}
+function setTxt(id,val){
+  const el=document.querySelector(`[data-e="${id}"]`);
+  if(el && document.activeElement!==el) el.textContent=val;
+}
+
+function recalc(){
+  /* ── KPI: total + utilized → remainder + % ── */
+  const total=numOf('k0'), used=numOf('k1');
+  if(total>0){
+    const rem=Math.round(total-used);
+    const pct=Math.round(used/total*100);
+    setTxt('k2', rem.toLocaleString('he-IL'));
+    setTxt('k3', pct+'%');
+  }
+
+  /* ── UNIT CARDS: parse "359 / 488 מש״ח" → % + bar ── */
+  for(let i=0;i<5;i++){
+    const uvEl=document.querySelector(`[data-e="uv${i}"]`);
+    if(!uvEl) continue;
+    const nums=uvEl.textContent.match(/[\d,]+/g);
+    if(!nums||nums.length<2) continue;
+    const u=parseFloat(nums[0].replace(/,/g,''));
+    const t=parseFloat(nums[1].replace(/,/g,''));
+    if(!t) continue;
+    const pct=Math.round(u/t*100);
+    setTxt('up'+i, pct+'%');
+    const bar=document.querySelector(`.uc-${i} .unit-bar`);
+    if(bar) bar.style.width=pct+'%';
+  }
+
+  /* ── STAGE BARS: recalc % from values ── */
+  const v0=numOf('sb0v'), v1=numOf('sb1v'), v2=numOf('sb2v');
+  const sbSum=v0+v1+v2;
+  if(sbSum>0){
+    const fills=document.querySelectorAll('.sbar-fill');
+    [[v0,'sb0p',0],[v1,'sb1p',1],[v2,'sb2p',2]].forEach(([v,pk,idx])=>{
+      const pct=Math.round(v/sbSum*100);
+      setTxt(pk, pct+'%');
+      if(fills[idx]) fills[idx].style.width=pct+'%';
+    });
+  }
+}
+
+/* ── EDIT MODE ── */
+let isEditing=false;
+function toggleEdit(){
+  isEditing=!isEditing;
+  document.body.classList.toggle('editing',isEditing);
+  const btn=document.getElementById('btnEdit');
+  btn.textContent=isEditing?'✅ סיים עריכה':'✏️ מצב עריכה';
+  btn.classList.toggle('on',isEditing);
+  document.getElementById('editBar').classList.toggle('show',isEditing);
+  document.querySelectorAll('[data-e]').forEach(el=>{
+    el.contentEditable=isEditing?'true':'false';
+  });
+  if(!isEditing) encodeToHash();
+}
+
+/* listen for any edit → recalc live */
+document.addEventListener('input', e=>{
+  if(e.target.isContentEditable) recalc();
+});
+
+/* ── ADD ROW ── */
+function addRowToActive(){
+  const tb=document.getElementById('tb'+activeTab);
+  const tr=document.createElement('tr');
+  ['emf','dt','','amt','','st','dt'].forEach((cls,i)=>{
+    const td=document.createElement('td');
+    if(cls) td.className=cls;
+    td.setAttribute('data-e','');
+    td.contentEditable='true';
+    td.textContent=['—','—','שורה חדשה','—','—','—','—'][i];
+    tr.appendChild(td);
+  });
+  const dc=document.createElement('td');
+  dc.className='del-cell';
+  dc.innerHTML='<button class="del-btn" onclick="delRow(this)">✕</button>';
+  tr.appendChild(dc);
+  tb.appendChild(tr);
+  tr.querySelector('td').focus();
+  toast('✅ שורה חדשה נוספה');
+}
+
+/* ── DELETE ROW ── */
+function delRow(btn){
+  if(confirm('למחוק שורה זו?')) btn.closest('tr').remove();
+}
+
+/* ── SERIALIZE / DESERIALIZE STATE ── */
+function getState(){
+  const s={};
+  document.querySelectorAll('[data-e]').forEach(el=>{
+    const k=el.getAttribute('data-e');
+    if(k) s[k]=el.innerHTML;
+  });
+  s._t={};
+  for(let i=0;i<5;i++){
+    s._t[i]=[];
+    document.querySelectorAll('#tb'+i+' tr').forEach(tr=>{
+      const cells=[...tr.querySelectorAll('td[data-e]')].map(td=>td.innerHTML);
+      s._t[i].push(cells);
+    });
+  }
+  return s;
+}
+
+function applyState(s){
+  if(!s) return;
+  Object.keys(s).forEach(k=>{
+    if(k==='_t') return;
+    const el=document.querySelector(`[data-e="${k}"]`);
+    if(el) el.innerHTML=s[k];
+  });
+  if(s._t){
+    for(let i=0;i<5;i++){
+      if(!s._t[i]||!s._t[i].length) continue;
+      const tb=document.getElementById('tb'+i);
+      tb.innerHTML='';
+      const cls=['emf','dt','','amt','','st','dt'];
+      s._t[i].forEach(cells=>{
+        const tr=document.createElement('tr');
+        cls.forEach((c,ci)=>{
+          const td=document.createElement('td');
+          if(c) td.className=c;
+          td.setAttribute('data-e','');
+          td.contentEditable='false';
+          td.innerHTML=cells[ci]||'—';
+          tr.appendChild(td);
+        });
+        const dc=document.createElement('td');
+        dc.className='del-cell';
+        dc.innerHTML='<button class="del-btn" onclick="delRow(this)">✕</button>';
+        tr.appendChild(dc);
+        tb.appendChild(tr);
+      });
+    }
+  }
+}
+
+/* ── URL HASH ENCODE / DECODE ── */
+function encodeToHash(){
+  try{
+    const json=JSON.stringify(getState());
+    const b64=btoa(unescape(encodeURIComponent(json)));
+    history.replaceState(null,'','#'+b64);
+    toast('✅ שמור — הקישור עודכן');
+  }catch(e){ toast('⚠️ שגיאה'); }
+}
+
+function decodeFromHash(){
+  try{
+    const h=location.hash.slice(1);
+    if(!h) return;
+    const json=decodeURIComponent(escape(atob(h)));
+    applyState(JSON.parse(json));
+  }catch(e){}
+}
+
+/* ── COPY SHARE LINK ── */
+function copyShareLink(){
+  encodeToHash();
+  const url=location.href.split('#')[0]+location.hash;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(url).then(()=>toast('🔗 הקישור הועתק — שתף ישירות!')).catch(()=>fallbackCopy(url));
+  } else { fallbackCopy(url); }
+}
+function fallbackCopy(url){
+  const inp=document.createElement('input');
+  inp.value=url; document.body.appendChild(inp); inp.select();
+  document.execCommand('copy'); document.body.removeChild(inp);
+  toast('🔗 הקישור הועתק!');
+}
+
+/* ── TOAST ── */
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ── INIT ── */
+decodeFromHash();
+</script>
+</body>
+</html>
